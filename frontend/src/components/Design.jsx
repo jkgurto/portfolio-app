@@ -9,12 +9,12 @@ const items = [
     note: 'Top 20 Countries: Births, Deaths, and Stunting.',
 },
 {
-    title: 'Spring Flowers Newsletter',
+    title: 'Spring Flowers Newsletter Desktop',
     img: '/design/SpringFlowersNewsletterDesktop.png',
     note: 'Newsletter for desktop.',
 },
 {
-    title: 'Spring Flowers Newsletter',
+    title: 'Spring Flowers Newsletter Mobile',
     img: '/design/SpringFlowersNewsletterMobile.png',
     note: 'Newsletter for mobile.',
 },
