@@ -3,10 +3,12 @@ from app.main import app
 
 client = TestClient(app)
 
+
 def test_healthz():
     resp = client.get("/healthz")
     assert resp.status_code == 200
     assert resp.json() == {"status": "ok"}
+
 
 def test_get_chart_list():
     resp = client.get("/api/v1/charts")
@@ -19,6 +21,7 @@ def test_get_chart_list():
     assert isinstance(first["id"], str)
     assert isinstance(first["href"], str)
 
+
 def test_get_known_chart():
     resp = client.get("/api/v1/charts/water-use")
     assert resp.status_code == 200
@@ -28,6 +31,7 @@ def test_get_known_chart():
     first = data[0]
     assert set(first.keys()) == {"shortName", "fullName", "waterConsumption"}
     assert isinstance(first["waterConsumption"], int)
+
 
 def test_missing_chart_returns_404():
     resp = client.get("/api/v1/charts/does-not-exist")
