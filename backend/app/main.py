@@ -6,6 +6,15 @@ app = FastAPI()
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "frontend" / "public" / "data"
 
+@app.get("/api/v1/charts")
+def list_charts():
+    return {
+        "charts": [
+            {"id": p.stem, "href": f"/api/v1/charts/{p.stem}"}
+            for p in sorted(DATA_DIR.glob("*.json"))
+        ]
+    }
+
 @app.get("/api/v1/charts/{chart_id}")
 def get_chart(chart_id: str):
     path = DATA_DIR / f"{chart_id}.json"

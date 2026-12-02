@@ -8,11 +8,22 @@ def test_healthz():
     assert resp.status_code == 200
     assert resp.json() == {"status": "ok"}
 
+def test_get_chart_list():
+    resp = client.get("/api/v1/charts")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert isinstance(data, dict)
+    assert len(data) > 0
+    first = data["charts"][0]
+    assert set(first.keys()) == {"id", "href"}
+    assert isinstance(first["id"], str)
+    assert isinstance(first["href"], str)
+
 def test_get_known_chart():
     resp = client.get("/api/v1/charts/water-use")
     assert resp.status_code == 200
     data = resp.json()
-    assert isinstance(data, list)  # adjust to your actual shape
+    assert isinstance(data, list)
     assert len(data) > 0
     first = data[0]
     assert set(first.keys()) == {"shortName", "fullName", "waterConsumption"}
