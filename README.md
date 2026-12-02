@@ -34,9 +34,9 @@ docker run -d --name portfolio-api \
   -e CORS_ORIGINS=http://localhost:5173,https://jacqui3d.com,https://www.jacqui3d.com \
   -p 8000:8000 \
   --restart unless-stopped \
-  portfolio-api
+  ghcr.io/jkgurto/portfolio-app-backend:latest
 
-curl localhost:8000/api/v1/charts/water-use # Check if successful
+curl http://localhost:8000/healthz # Check if successful
 ```
 To stop Docker
 ```
