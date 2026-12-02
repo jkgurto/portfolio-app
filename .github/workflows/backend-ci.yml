@@ -8,11 +8,14 @@ on:
     branches: [ "main" ]
     paths:
       - "backend/**"
+      # Backend image embeds this data, so it must rebuild when it changes:
+      - "frontend/public/data/**"
       - ".github/workflows/backend-ci.yml"
   pull_request:
     branches: [ "main" ]
     paths:
       - "backend/**"
+      - "frontend/public/data/**"
       - ".github/workflows/backend-ci.yml"
 
 concurrency:
@@ -90,7 +93,9 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v7
         with:
-          context: backend
+          # Repo root as context so the Dockerfile can COPY frontend data.
+          context: .
+          file: backend/Dockerfile
           cache-from: type=gha
           cache-to: type=gha,mode=max
           # Push on pushes to main, but never on PRs (which also lack write perms).
