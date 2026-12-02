@@ -2,6 +2,8 @@ import { BarChart, Bar, CartesianGrid, Line, LineChart, XAxis, YAxis, Text, Tool
 import { useEffect, useState } from 'react';
 import Nav from './Nav.jsx'
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const yTicks = [500000, 510000, 520000, 530000, 540000, 550000, 560000, 570000, 580000, 590000, 600000];
 
 function Viz() {
@@ -30,6 +32,29 @@ function Viz() {
     }
     handle()
   }, [])
+
+  {/*API not ready yet, so using local data for now*/}
+  {/*useEffect(() => {
+    const handle = async() => {
+      try {
+        const responses = await Promise.all([
+          fetch(`${API_URL}/api/v1/charts/water-use`),
+          fetch(`${API_URL}/api/v1/charts/household-water-consumption`),
+          fetch(`${API_URL}/api/v1/charts/waste-use`),
+        ]);
+        for (const res of responses) {
+          if (!res.ok) throw new Error(`API error ${res.status} for ${res.url}`)
+        }
+        const [waterUseData, householdConsumptionData, wasteUseData] = await Promise.all(
+          responses.map(res => res.json())
+        )
+        setDatasets({ waterUseData, householdConsumptionData, wasteUseData })
+      } catch (err) {
+        setError(err.message)
+      }
+    }
+    handle()
+  }, [])*/}
 
   if (error) return <p className="text-red-600 p-8">Couldn't load data: {error}</p>
   if (!datasets) return (
