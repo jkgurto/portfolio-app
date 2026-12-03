@@ -59,4 +59,4 @@ reverse_proxy localhost:8000
 Use the terraform instructions in infra/README.md
 To start the instance: `terraform apply`
 To destroy the instance: `terraform destroy`
-Point the ElasticIP to the new instance when it's ready.
+It automatically points the ElasticIP to the new instance when it's ready.
