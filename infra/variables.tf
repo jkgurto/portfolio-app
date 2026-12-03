@@ -42,3 +42,8 @@ variable "domain_name" {
   description = "Domain name used by Caddy"
   type        = string
 }
+
+variable "cors_origins" {
+  description = "CORS origins to be allowed by backend"
+  type        = string
+}

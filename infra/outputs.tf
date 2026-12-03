@@ -11,3 +11,8 @@ output "ssh_command" {
   description = "Ready-made SSH command for the new instance"
   value       = "ssh ubuntu@${aws_instance.backend.public_ip}"
 }
+
+output "elastic_ip" {
+  description = "The stable public address of the backend"
+  value       = aws_eip_association.backend.public_ip
+}

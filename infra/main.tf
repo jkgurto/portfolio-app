@@ -15,7 +15,7 @@ data "aws_ami" "ubuntu" {
     name   = "virtualization-type"
     values = ["hvm"]
   }
-  
+
   filter {
     name   = "architecture"
     values = ["x86_64"]
@@ -77,44 +77,35 @@ resource "aws_instance" "backend" {
   user_data = <<-EOF
               #!/bin/bash
               apt-get update -y
-              apt-get install -y docker.io
+              apt-get install -y docker.io caddy
               systemctl enable --now docker
               usermod -a -G docker ubuntu
 
               mkdir -p /opt/portfolio
 
               cat > /opt/portfolio/Caddyfile <<'CADDY'
-              ${var.domain_name} {
-                  reverse_proxy backend:8000
-              }
+              ${var.domain_name}
+              reverse_proxy localhost:8000
               CADDY
 
-              cat > /opt/portfolio/docker-compose.yml <<'COMPOSE'
-              services:
-                caddy:
-                  image: caddy:2
-                  restart: unless-stopped
-                  ports:
-                    - "80:80"
-                    - "443:443"
-                  volumes:
-                    - ./Caddyfile:/etc/caddy/Caddyfile
-                    - caddy_data:/data
-                  depends_on:
-                    - backend
+              cp /opt/portfolio/Caddyfile /etc/caddy/Caddyfile
+              caddy fmt --overwrite /etc/caddy/Caddyfile
+              systemctl reload caddy
 
-                backend:
-                  image: ${var.backend_image}
-                  restart: unless-stopped
-                  # no host ports: reachable only on the compose network
+              cat > /opt/portfolio/backend.env <<'ENV'
+              CORS_ORIGINS=${var.cors_origins}
+              ENV
 
-              volumes:
-                caddy_data:
-              COMPOSE
+              chmod u=rw,g=,o= /opt/portfolio/backend.env
 
               cd /opt/portfolio
-              docker compose pull
-              docker compose up -d
+              docker pull ${var.backend_image}
+              docker run -d --name portfolio-api \
+              --env-file backend.env \
+              -p 8000:8000 \
+              --restart unless-stopped \
+              ${var.backend_image}
+
               EOF
 
   tags = {
@@ -122,4 +113,10 @@ resource "aws_instance" "backend" {
     Project = var.project_name
     Managed = "terraform"
   }
+}
+
+# ElasticIP reallocation
+resource "aws_eip_association" "backend" {
+  allocation_id = "eipalloc-0ae6ce3ad1c6b5825"
+  instance_id   = aws_instance.backend.id
 }

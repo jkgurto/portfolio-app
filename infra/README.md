@@ -39,3 +39,11 @@ terraform destroy
    docker compose pull backend
    docker compose up -d backend
 ```
+
+# DEBUGGING once it's up (on the instance):
+```
+docker ps -a                      # shows stopped/crashed containers too
+docker logs caddy                 # Caddy's output — proxy errors land here
+docker logs <backend-container>   # app-level errors (missing env var, crash loop)
+sudo less /var/log/cloud-init-output.log   # did the boot script complete?
+```

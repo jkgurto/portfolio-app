@@ -12,6 +12,7 @@ npm run dev
 ```
 
 ## Backend
+### Local Development
 The backend is written with FastAPI, to run:
 ```
 cd ./backend
@@ -27,7 +28,7 @@ To run tests, setup as above and run: `pytest`
 To setup the backend on AWS:
 Start an EC2 instance.
 Add an A record for api.jacqui3d.com to point to the new EC2 instance address.
-SSH into the EC2 instance.
+SSH into the EC2 instance. `ssh -i <path to key file> ubuntu@<ip address>`
 ```
 docker pull ghcr.io/jkgurto/portfolio-app-backend:latest
 docker run -d --name portfolio-api \
@@ -45,16 +46,17 @@ docker rm -f portfolio-api
 
 Setup Caddy to serve http and https ports, not port 8000.
 ```
-# Add key for thirdparty package install
-sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https
-sudo curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' > ./tmp_key.gpg
-cat ./tmp_key.gpg | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-rm ./tmp_key.gpg
-curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
 # Install Caddy
-sudo apt update && sudo apt install -y caddy
+sudo apt-get update -y
+sudo apt-get install -y caddy
 
 # Then edit /etc/caddy/Caddyfile (sudo vim) to exactly two lines:
 api.jacqui3d.com
 reverse_proxy localhost:8000
 ```
+
+### Deployment
+Use the terraform instructions in infra/README.md
+To start the instance: `terraform apply`
+To destroy the instance: `terraform destroy`
+Point the ElasticIP to the new instance when it's ready.
