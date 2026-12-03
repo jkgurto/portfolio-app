@@ -1,0 +1,6 @@
+# Create infra/terraform.tfvars — with your personal values.
+
+key_name       = "<key name>"
+admin_ip_prefix = "<ip address>"
+backend_image = "ghcr.io/<user>/<project>:latest"
+domain_name = "<domain name>"

@@ -28,3 +28,11 @@ backend/tests/__pycache__
 *.sln
 *.sw?
 *.pdf
+
+# Terraform internals — never commit
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.backup
+*.tfvars
+crash.log
