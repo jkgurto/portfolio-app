@@ -25,13 +25,19 @@ Copy `terraform.tfvars.example` to `terraform.tfvars` and edit with your private
 # USAGE (run from inside infra/):
 
 ## Check setup
+```
 terraform init
 terraform verify
 terraform plan
+```
 ## Create instance
+```
 terraform apply
+```
 ## Destroy instance
+```
 terraform destroy
+```
 
 # DEPLOYING NEW VERSIONS once it's up (on the instance):
 ```
