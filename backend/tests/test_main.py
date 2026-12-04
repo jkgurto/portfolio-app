@@ -37,3 +37,47 @@ def test_missing_chart_returns_404():
     resp = client.get("/api/v1/charts/does-not-exist")
     assert resp.status_code == 404
     assert "not found" in resp.json()["detail"]
+
+
+def test_get_dashboard_list():
+    resp = client.get("/api/v1/dashboards")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert isinstance(data, dict)
+    assert len(data) > 0
+    print("data", data)
+    first = data["dashboards"][0]
+    print("first", first)
+    assert set(first.keys()) == {"id", "href"}
+    assert isinstance(first["id"], int)
+    assert isinstance(first["href"], str)
+
+
+def test_get_known_dashboard():
+    resp = client.get("/api/v1/dashboards/1")
+    assert resp.status_code == 200
+    data = resp.json()
+    print("test_get_known_dashboard data", data, type(data))
+    assert isinstance(data, dict)
+    assert len(data) > 0
+    assert set(data.keys()) == {"id", "title", "img"}
+    assert isinstance(data["id"], str)
+    assert isinstance(data["title"], str)
+    assert isinstance(data["img"], str)
+
+
+def test_missing_dashboard_returns_404():
+    resp = client.get("/api/v1/dashboards/does-not-exist")
+    assert resp.status_code == 404
+    assert "not found" in resp.json()["detail"]
+
+def test_create_dashboard():
+    pass
+
+
+def test_update_dashboard():
+    pass
+
+
+def test_delete_dashboard():
+    pass
