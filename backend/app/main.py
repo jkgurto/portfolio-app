@@ -13,11 +13,10 @@ ALLOWED_ORIGINS = os.getenv(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_methods=["GET"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
 )
 
 DATA_DIR = Path(os.getenv("DATA_DIR", Path(__file__).resolve().parents[2] / "frontend" / "public" / "data"))
-
 
 @app.get("/api/v1/charts")
 def list_charts():
@@ -37,12 +36,16 @@ def get_chart(chart_id: str):
     return json.loads(path.read_text())
 
 
+_dashboards: dict[int, dict] = {} # id -> {id, name, chart_ids, created_at}
+for i in range(1, 4): # Test data
+    _dashboards[i] = {"id": i, "name": f"Dashboard {i}", "chart_ids": [], "created_at": None}
+
 @app.get("/api/v1/dashboards")
 def list_dashboards():
     return {
         "dashboards": [
-            {"id": p, "href": f"/api/v1/dashboards/{p}"}
-            for p in range(10)
+            {"id": d["id"], "href": f"/api/v1/dashboards/{d['id']}"}
+            for d in _dashboards.values()
         ]
     }
 
@@ -51,7 +54,7 @@ def list_dashboards():
 def get_dashboard(dashboard_id: str):
     try:
         id = int(dashboard_id)
-        if (id > 9):
+        if id not in _dashboards:
             raise ValueError
     except ValueError:
         raise HTTPException(status_code=404, detail=f"Dashboard '{dashboard_id}' not found")
@@ -64,7 +67,16 @@ def get_dashboard(dashboard_id: str):
 
 @app.post("/api/v1/dashboards/{dashboard_id}")
 def create_dashboard(dashboard_id: str):
-    pass  # Placeholder for dashboard creation logic
+    print("create_dashboard", dashboard_id)
+    try:
+        i = int(dashboard_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Dashboard '{dashboard_id}' is not an integer")
+
+    if _dashboards.get(i):
+        raise HTTPException(status_code=400, detail=f"Dashboard '{dashboard_id}' already exists")
+    
+    _dashboards[i] = {"id": i, "name": f"Dashboard {i}", "chart_ids": [], "created_at": None}
 
 
 @app.patch("/api/v1/dashboards/{dashboard_id}")
@@ -74,7 +86,15 @@ def update_dashboard(dashboard_id: str):
 
 @app.delete("/api/v1/dashboards/{dashboard_id}")
 def delete_dashboard(dashboard_id: str):
-    pass  # Placeholder for dashboard deletion logic
+    try:
+        i = int(dashboard_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail=f"Dashboard '{dashboard_id}' is not an integer")
+
+    if not _dashboards.get(i):
+        raise HTTPException(status_code=404, detail=f"Dashboard '{dashboard_id}' not found")
+
+    _dashboards.pop(i)
 
 
 @app.get("/healthz")

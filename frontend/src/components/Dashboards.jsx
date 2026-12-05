@@ -1,6 +1,8 @@
 import Nav from './Nav.jsx'
 import { useEffect, useState } from 'react'
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import { FiFilePlus } from 'react-icons/fi';
+import { FiFileMinus } from 'react-icons/fi';
 
 const API_URL = import.meta.env.VITE_API_URL ?? "";
 
@@ -49,10 +51,11 @@ export function getDashboard(id) {
   return request(`/dashboards/${id}`);
 }
 
-export function createDashboard(name, chartIds) {
-  return request("/dashboards", {
+export async function createDashboard(name, id) {
+  return request(`/dashboards/${id}`, {
     method: "POST",
-    body: JSON.stringify({ name, chart_ids: chartIds }),
+    //body: JSON.stringify({ name, id: id }),
+    body: JSON.stringify(id),
   });
 }
 
@@ -67,18 +70,83 @@ export async function deleteDashboard(id) {
   await request(`/dashboards/${id}`, { method: "DELETE" });
 }
 
-// Based on https://codesandbox.io/p/sandbox/k260nyxq9v
+async function loadDashboards(setItems) {
+    const dashboards = await listDashboards();
+    //console.log("Dashboards loaded successfully", dashboards);
 
-// fake data generator
-const getItems = (count) => {
-  var res = Array.from({ length: count }, (v, k) => k).map(k => ({
-    id: `item-${k}`,
-    title: `Item ${k+1}`,
-    img: `/favicon.svg`
-  }));
-  console.log("getItems", res);
-  return res;
+    var dashboardsList = Array.from({ length: 0 });
+    for (const dashboard of dashboards) {
+        const result = await getDashboard(dashboard.id);
+        //console.log("getDashboard", result);
+        dashboardsList.push(result);
+    }
+
+    //console.log("loadDashboards", dashboardsList);
+    setItems(dashboardsList);
 }
+
+async function onClickAdd(items, setItems) {
+
+    try {
+        var nextIndex = 0;
+        for (var i = 0; i < items.length; i++) {
+            if (items[i].id == nextIndex) {
+                ++nextIndex;
+            }
+        }
+        const result = await createDashboard(`${nextIndex}`, nextIndex);
+        //console.log("onClickAdd", result);
+        if (!result) {
+            reloadDashboardAdd(nextIndex, items, setItems);
+        }
+    }
+    catch (err) {
+        console.warn("onClickAdd", err);
+    }
+}
+
+async function reloadDashboardAdd(id, items, setItems)
+{
+    //console.log("reloadDashboardAdd", id, items);
+
+    if (items.includes(id)) {
+        console.warn("reloadDashboardAdd already added");
+        return;
+    }
+
+    try {
+        const result = await getDashboard(id);
+
+        //console.log("reloadDashboardAdd insert");
+        const newItems = Array.from(items);
+        newItems.push(result);
+        setItems(newItems);
+    }
+    catch (err) {
+        console.warn("reloadDashboardAdd", err);
+    }
+}
+
+async function onClickDelete(items, setItems) {
+    try {
+        var nextIndex = 0;
+        for (var i = 0; i < items.length; i++) {
+            if (items[i].id > nextIndex) {
+                nextIndex = items[i].id;
+            }
+        }
+        const result = await deleteDashboard(`${nextIndex}`, nextIndex);
+        //console.log("onClickDelete", result);
+        if (!result) {
+            loadDashboards(setItems);
+        }
+    }
+    catch(err) {
+        console.warn("onClickDelete", err);
+    }
+}
+
+// Based on https://codesandbox.io/p/sandbox/k260nyxq9v
 
 // a little function to help us with reordering the result
 const reorder = (list, startIndex, endIndex) => {
@@ -127,25 +195,13 @@ const onDragEnd = (result, inItems, setItems) => {
 
 function Dashboards() {
 
-    //const [items, setItems] = useState(() => getItems(10));
     const [items, setItems] = useState(null);
     const [error, setError] = useState(null);
 
     useEffect(() => {
         async function load() {
             try {
-                const dashboards = await listDashboards();
-                //console.log("Dashboards loaded successfully", dashboards);
-
-                var dashboardsList = Array.from({ length: 0 });
-                for (const dashboard of dashboards) {
-                    const result = await getDashboard(dashboard.id);
-                    //console.log("getDashboard", result);
-                    dashboardsList.push(result);
-                }
-
-                //console.log("setItems", dashboardsList);
-                setItems(dashboardsList);
+                await loadDashboards(setItems);
             }
             catch (err) {
                 setError(err.message);
@@ -184,6 +240,18 @@ function Dashboards() {
             <p className="text-xl text-slate-400 max-w-2xl mx-auto mb-6 leading-relaxed">
             Drag and drop components to create custom dashboards.
             </p>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pb-10">
+                <button onClick={(result) => onClickAdd(items, setItems)} aria-label="Add dashboard"
+                        className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
+                <FiFilePlus /> Add dashboard
+                </button>
+                <button onClick={(result) => onClickDelete(items, setItems)} aria-label="Remove dashboard"
+                        className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
+                <FiFileMinus /> Remove dashboard
+                </button>
+            </div>
+
 
             <div className="grid grid-cols-2 gap-6">
                 {/* Dashboard */}
