@@ -80,7 +80,7 @@ function Chart(props) {
                 <CartesianGrid />
 
                 <XAxis type="number" dataKey="xaxis" angle={-45} textAnchor="end" height={100} interval={0}  />
-                <YAxis type="category" dataKey="yaxis" width={250}/>
+                <YAxis type="category" dataKey="yaxis" width={180} tick={{ fontSize: 12 }}/>
 
                 <Bar dataKey="xaxis" fill="#10288C"/>
                 </BarChart>

@@ -63,13 +63,13 @@ export const projects = [
     img: '/design-image.jpg',
     link: '/design'
   },
-  /*{
+  {
     icon: 'code',
     title: 'Dashboards',
-    desc: 'Dashboard builder.',
-    img: '/favicon.svg',
+    desc: 'Create your own dashboard using charts.',
+    img: '/dashboards-image.png',
     link: '/dashboards'
-  },*/
+  },
   {
     icon: 'code',
     title: 'Coming Soon',
