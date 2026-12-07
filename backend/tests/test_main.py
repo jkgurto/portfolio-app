@@ -60,7 +60,7 @@ def test_missing_dashboard_returns_404():
 
 
 def test_create_dashboard():
-    resp = client.post("/api/v1/dashboards/10", json={"title": "Widget", "chart_id": "unknown-chart"})
+    resp = client.post("/api/v1/dashboards/10", json={"title": "Widget", "chart_id": "unknown-chart", "dimension" : "horizontal"})
     assert resp.status_code == 200
     data = resp.json()
     print("test_create_dashboard data", data, type(data))
@@ -73,10 +73,11 @@ def test_get_known_dashboard():
     data = resp.json()
     assert isinstance(data, dict)
     assert len(data) > 0
-    assert set(data.keys()) == {"id", "title", "chart_id"}
+    assert set(data.keys()) == {"id", "title", "chart_id", "dimension"}
     assert isinstance(data["id"], int)
     assert isinstance(data["title"], str)
     assert isinstance(data["chart_id"], str)
+    assert isinstance(data["dimension"], str)
 
 
 def test_delete_dashboard():

@@ -39,11 +39,12 @@ def get_chart(chart_id: str):
 class DashboardItem(BaseModel):
     title: str
     chart_id: str
+    dimension: str
 
 _dashboards: dict[int, dict] = {} # id -> {id, title, chart_id}
-_dashboards[0] = {"id": 0, "title": f"Water Use", "chart_id": "water-use"}
-_dashboards[1] = {"id": 1, "title": f"Household Water Consumption", "chart_id": "household-water-consumption"}
-#_dashboards[2] = {"id": 2, "title": f"Waste Use", "chart_id": "waste-use"}
+_dashboards[0] = {"id": 0, "title": f"Water Use", "chart_id": "water-use", "dimension" : "horizontal"}
+_dashboards[1] = {"id": 1, "title": f"Household Water Consumption", "chart_id": "household-water-consumption", "dimension" : "horizontal"}
+_dashboards[2] = {"id": 2, "title": f"Waste Use", "chart_id": "waste-use", "dimension" : "vertical"}
 
 @app.get("/api/v1/dashboards")
 def list_dashboards():
@@ -64,7 +65,7 @@ def get_dashboard(dashboard_id: int):
     except ValueError:
         raise HTTPException(status_code=404, detail=f"Dashboard '{dashboard_id}' not found")
 
-    data = {"id": dashboard_id, "title": _dashboards[dashboard_id]["title"], "chart_id": _dashboards[dashboard_id]["chart_id"] }
+    data = _dashboards[dashboard_id]
     print("data", data)
     return json.loads(json.dumps(data))
 
@@ -76,7 +77,7 @@ def create_dashboard(dashboard_id: int, item: DashboardItem):
     if _dashboards.get(dashboard_id):
         raise HTTPException(status_code=400, detail=f"Dashboard '{dashboard_id}' already exists")
     
-    _dashboards[dashboard_id] = {"id": dashboard_id, "title": item.title, "chart_id": item.chart_id}
+    _dashboards[dashboard_id] = {"id": dashboard_id, "title": item.title, "chart_id": item.chart_id, "dimension": item.dimension}
 
 
 @app.delete("/api/v1/dashboards/{dashboard_id}")
