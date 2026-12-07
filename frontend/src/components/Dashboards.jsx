@@ -208,16 +208,16 @@ function Dashboards() {
             {/* TODO populate programmatically */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pb-10">
                 <button onClick={(result) => onClickAddWaterUse(items, setItems)} aria-label="Add dashboard"
-                        className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
-                <FiPlus /> Add water use
+                        className="relative w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
+                <FiPlus className="absolute top-2 right-2" /> Add water use
                 </button>
                 <button onClick={(result) => onClickAddHouseholdWaterConsumption(items, setItems)} aria-label="Add dashboard"
-                        className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
-                <FiPlus /> Add water consumption
+                        className="relative w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
+                <FiPlus className="absolute top-2 right-2" /> Add water consumption
                 </button>
                 <button onClick={(result) => onClickAddHouseholdWasteUse(items, setItems)} aria-label="Add dashboard"
-                        className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
-                <FiPlus /> Add waste use
+                        className="relative w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
+                <FiPlus className="absolute top-2 right-2" /> Add waste use
                 </button>
             </div>
 
@@ -237,7 +237,7 @@ function Dashboards() {
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
 
-                           className={`px-16 py-16 w-full rounded-xl ${snapshot.isDragging && 'bg-green-200'} bg-gray-500`}
+                           className={`relative px-16 py-16 w-full rounded-xl ${snapshot.isDragging && 'bg-green-200'} bg-gray-500`}
 
                             // Merge inline styles to preserve library functionality
                             style={{
@@ -248,7 +248,7 @@ function Dashboards() {
                             }}
                             >
                             <button onClick={(result) => onClickDelete(item.id, items, setItems)} aria-label="Remove dashboard"
-                                className="w-full sm:w-auto px-4 py-4 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors">
+                                className="absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-xl font-semibold text-lg hover:opacity-50 transition-colors">
                                 <FiX />
                             </button>
                             {item.title}
