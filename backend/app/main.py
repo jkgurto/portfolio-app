@@ -43,7 +43,7 @@ class DashboardItem(BaseModel):
 _dashboards: dict[int, dict] = {} # id -> {id, title, chart_id}
 _dashboards[0] = {"id": 0, "title": f"Water Use", "chart_id": "water-use"}
 _dashboards[1] = {"id": 1, "title": f"Household Water Consumption", "chart_id": "household-water-consumption"}
-_dashboards[2] = {"id": 2, "title": f"Waste Use", "chart_id": "waste-use"}
+#_dashboards[2] = {"id": 2, "title": f"Waste Use", "chart_id": "waste-use"}
 
 @app.get("/api/v1/dashboards")
 def list_dashboards():
@@ -77,11 +77,6 @@ def create_dashboard(dashboard_id: int, item: DashboardItem):
         raise HTTPException(status_code=400, detail=f"Dashboard '{dashboard_id}' already exists")
     
     _dashboards[dashboard_id] = {"id": dashboard_id, "title": item.title, "chart_id": item.chart_id}
-
-
-@app.patch("/api/v1/dashboards/{dashboard_id}")
-def update_dashboard(dashboard_id: int):
-    pass  # Placeholder for dashboard update logic
 
 
 @app.delete("/api/v1/dashboards/{dashboard_id}")

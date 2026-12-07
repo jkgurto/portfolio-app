@@ -1,3 +1,4 @@
+import Chart from './Chart.jsx'
 import Nav from './Nav.jsx'
 import { useEffect, useState } from 'react'
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
@@ -66,13 +67,6 @@ export async function createDashboard(name, chartId) {
     return request(`/dashboards/${nextIndex}`, {
         method: "POST",
         body: JSON.stringify({title: name, chart_id : chartId}),
-  });
-}
-
-export function updateDashboard(id, patch) {
-  return request(`/dashboards/${id}`, {
-    method: "PATCH",
-    body: JSON.stringify(patch),
   });
 }
 
@@ -221,10 +215,10 @@ function Dashboards() {
                         className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
                 <FiPlus /> Add water consumption
                 </button>
-                <button onClick={(result) => onClickAddHouseholdWasteUse(items, setItems)} aria-label="Add dashboard"
+                {/*<button onClick={(result) => onClickAddHouseholdWasteUse(items, setItems)} aria-label="Add dashboard"
                         className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
                 <FiPlus /> Add waste use
-                </button>
+                </button>*/}
             </div>
 
             {/* Dashboard */}
@@ -243,7 +237,7 @@ function Dashboards() {
                             {...provided.draggableProps}
                             {...provided.dragHandleProps}
 
-                           className={`px-16 py-16 max-w-2xs rounded-xl ${snapshot.isDragging && 'bg-green-200'} bg-gray-500`}
+                           className={`px-16 py-16 w-full rounded-xl ${snapshot.isDragging && 'bg-green-200'} bg-gray-500`}
 
                             // Merge inline styles to preserve library functionality
                             style={{
@@ -258,7 +252,7 @@ function Dashboards() {
                                 <FiX />
                             </button>
                             {item.title}
-                            <img src="/favicon.svg" alt={item.title} className="w-full h-auto rounded-lg mb-4" />
+                            <Chart chartId={item.chart_id} />
                             </div>
                         )}
                         </Draggable>

@@ -19,20 +19,20 @@ function Graphs({ datasets }) {
     
                 <ResponsiveContainer width="100%" height={350}>
                   <BarChart data={waterUseData}>
-                    <XAxis dataKey="shortName" angle={-45} textAnchor="end" height={100} interval={0}  />
+                    <XAxis dataKey="xaxis" angle={-45} textAnchor="end" height={100} interval={0}  />
     
                     <YAxis width={100} />
                     <Tooltip
-                      formatter={(value, waterConsumption) => [`${value.toLocaleString()} ML`]}
+                      formatter={(value, yaxis) => [`${value.toLocaleString()} ML`]}
                       labelFormatter={(label) => {
-                        const dataItem = waterUseData.find(d => d.shortName === label);
+                        const dataItem = waterUseData.find(d => d.xaxis === label);
                         const fullName = dataItem.fullName;
                         return (
                           `${fullName}`
                         )
                       }}
                     />
-                    <Bar dataKey="waterConsumption" fill="#10288C" />
+                    <Bar dataKey="yaxis" fill="#10288C" />
                   </BarChart>
                 </ResponsiveContainer>
     
@@ -46,11 +46,11 @@ function Graphs({ datasets }) {
                   <LineChart data={householdConsumptionData}>
                     <CartesianGrid />
     
-                    <XAxis dataKey="year" angle={-45} textAnchor="end" height={100} interval={0}  />
+                    <XAxis dataKey="xaxis" angle={-45} textAnchor="end" height={100} interval={0}  />
     
                     <YAxis width={100} ticks={yTicks} />
                     
-                    <Line dataKey="consumption"/>
+                    <Line dataKey="yaxis"/>
                   </LineChart>
                 </ResponsiveContainer>
     
@@ -65,13 +65,13 @@ function Graphs({ datasets }) {
                   <BarChart data={wasteUseData} layout="vertical">
                     <CartesianGrid />
     
-                    <XAxis type="number" dataKey="value" angle={-45} textAnchor="end" height={100} interval={0}  />
-                    <YAxis type="category" dataKey="industry" width={250}/>
+                    <XAxis type="number" dataKey="xaxis" angle={-45} textAnchor="end" height={100} interval={0}  />
+                    <YAxis type="category" dataKey="yaxis" width={250}/>
     
                     <Tooltip
                       formatter={(value) => [`${value.toLocaleString()} Tonnes`]}
                     />
-                    <Bar dataKey="value" fill="#10288C"/>
+                    <Bar dataKey="xaxis" fill="#10288C"/>
                   </BarChart>
                 </ResponsiveContainer>
     

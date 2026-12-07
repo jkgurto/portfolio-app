@@ -29,8 +29,8 @@ def test_get_known_chart():
     assert isinstance(data, list)
     assert len(data) > 0
     first = data[0]
-    assert set(first.keys()) == {"shortName", "fullName", "waterConsumption"}
-    assert isinstance(first["waterConsumption"], int)
+    assert set(first.keys()) == {"xaxis", "fullName", "yaxis"}
+    assert isinstance(first["yaxis"], int)
 
 
 def test_missing_chart_returns_404():
@@ -77,10 +77,6 @@ def test_get_known_dashboard():
     assert isinstance(data["id"], int)
     assert isinstance(data["title"], str)
     assert isinstance(data["chart_id"], str)
-
-
-def test_update_dashboard():
-    pass
 
 
 def test_delete_dashboard():

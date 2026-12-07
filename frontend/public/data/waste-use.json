@@ -1,50 +1,50 @@
 [
   {
-    "industry": "Agriculture",
+    "yaxis": "Agriculture",
     "unit": "tonnes",
     "period": "2016-17",
-    "value": 868495
+    "xaxis": 868495
   },
   {
-    "industry": "Mining",
+    "yaxis": "Mining",
     "unit": "tonnes",
     "period": "2016-17",
-    "value": 1801206
+    "xaxis": 1801206
   },
   {
-    "industry": "Manufacturing",
+    "yaxis": "Manufacturing",
     "unit": "tonnes",
     "period": "2016-17",
-    "value": 11258828
+    "xaxis": 11258828
   },
   {
-    "industry": "Electricity, gas, water & waste services",
+    "yaxis": "Electricity, gas, water & waste services",
     "unit": "tonnes",
     "period": "2016-17",
-    "value": 11804524
+    "xaxis": 11804524
   },
   {
-    "industry": "Construction",
+    "yaxis": "Construction",
     "unit": "tonnes",
     "period": "2016-17",
-    "value": 10429489
+    "xaxis": 10429489
   },
   {
-    "industry": "Public administration & safety",
+    "yaxis": "Public administration & safety",
     "unit": "tonnes",
     "period": "2016-17",
-    "value": 587058
+    "xaxis": 587058
   },
   {
-    "industry": "All other industries",
+    "yaxis": "All other industries",
     "unit": "tonnes",
     "period": "2016-17",
-    "value": 18423083
+    "xaxis": 18423083
   },
   {
-    "industry": "Households",
+    "yaxis": "Households",
     "unit": "tonnes",
     "period": "2016-17",
-    "value": 11782678
+    "xaxis": 11782678
   }
 ]
