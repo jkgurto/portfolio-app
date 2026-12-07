@@ -54,29 +54,29 @@ def test_get_dashboard_list():
 
 
 def test_missing_dashboard_returns_404():
-    resp = client.get("/api/v1/dashboards/does-not-exist")
+    resp = client.get("/api/v1/dashboards/1000") # Id that doesn't exist
     assert resp.status_code == 404
     assert "not found" in resp.json()["detail"]
 
 
 def test_create_dashboard():
-    resp = client.post("/api/v1/dashboards/11")
+    resp = client.post("/api/v1/dashboards/10", json={"title": "Widget", "chart_id": "unknown-chart"})
     assert resp.status_code == 200
     data = resp.json()
-    #print("test_create_dashboard data", data, type(data))
+    print("test_create_dashboard data", data, type(data))
     assert not data
 
 
 def test_get_known_dashboard():
-    resp = client.get("/api/v1/dashboards/11")
+    resp = client.get("/api/v1/dashboards/0")
     assert resp.status_code == 200
     data = resp.json()
     assert isinstance(data, dict)
     assert len(data) > 0
-    assert set(data.keys()) == {"id", "title", "img"}
-    assert isinstance(data["id"], str)
+    assert set(data.keys()) == {"id", "title", "chart_id"}
+    assert isinstance(data["id"], int)
     assert isinstance(data["title"], str)
-    assert isinstance(data["img"], str)
+    assert isinstance(data["chart_id"], str)
 
 
 def test_update_dashboard():
@@ -84,8 +84,8 @@ def test_update_dashboard():
 
 
 def test_delete_dashboard():
-    resp = client.delete("/api/v1/dashboards/11") # Same number added above
+    resp = client.delete("/api/v1/dashboards/0") # Same number added above
     assert resp.status_code == 200
     data = resp.json()
-    #print("test_delete_dashboard data", data, type(data))
+    print("test_delete_dashboard data", data, type(data))
     assert not data

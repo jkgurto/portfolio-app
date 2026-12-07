@@ -1,8 +1,8 @@
 import Nav from './Nav.jsx'
 import { useEffect, useState } from 'react'
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
-import { FiFilePlus } from 'react-icons/fi';
-import { FiFileMinus } from 'react-icons/fi';
+import { FiPlus } from 'react-icons/fi';
+import { FiX } from 'react-icons/fi';
 
 const API_URL = import.meta.env.VITE_API_URL ?? "";
 
@@ -51,11 +51,21 @@ export function getDashboard(id) {
   return request(`/dashboards/${id}`);
 }
 
-export async function createDashboard(name, id) {
-  return request(`/dashboards/${id}`, {
-    method: "POST",
-    //body: JSON.stringify({ name, id: id }),
-    body: JSON.stringify(id),
+export async function createDashboard(name, chartId) {
+
+    const dashboards = await listDashboards();
+    //console.log("Dashboards loaded successfully", dashboards);
+
+    var nextIndex = 0;
+    for (const dashboard of dashboards) {
+        if (dashboard.id == nextIndex) {
+            ++nextIndex;
+        }
+    }
+
+    return request(`/dashboards/${nextIndex}`, {
+        method: "POST",
+        body: JSON.stringify({title: name, chart_id : chartId}),
   });
 }
 
@@ -85,19 +95,26 @@ async function loadDashboards(setItems) {
     setItems(dashboardsList);
 }
 
-async function onClickAdd(items, setItems) {
+// TODO look up chart list programmatically
+async function onClickAddWaterUse(items, setItems) {
+    onClickAdd("NEW water use", "water-use", items, setItems);
+}
+
+async function onClickAddHouseholdWaterConsumption(items, setItems) {
+    onClickAdd("NEW water consumption", "household-water-consumption", items, setItems);
+}
+
+async function onClickAddHouseholdWasteUse(items, setItems) {
+    onClickAdd("NEW waste use", "waste-use", items, setItems);
+}
+
+async function onClickAdd(name, chartId, items, setItems) {
 
     try {
-        var nextIndex = 0;
-        for (var i = 0; i < items.length; i++) {
-            if (items[i].id == nextIndex) {
-                ++nextIndex;
-            }
-        }
-        const result = await createDashboard(`${nextIndex}`, nextIndex);
+        const result = await createDashboard(name, chartId);
         //console.log("onClickAdd", result);
         if (!result) {
-            reloadDashboardAdd(nextIndex, items, setItems);
+            loadDashboards(setItems);
         }
     }
     catch (err) {
@@ -105,37 +122,10 @@ async function onClickAdd(items, setItems) {
     }
 }
 
-async function reloadDashboardAdd(id, items, setItems)
-{
-    //console.log("reloadDashboardAdd", id, items);
 
-    if (items.includes(id)) {
-        console.warn("reloadDashboardAdd already added");
-        return;
-    }
-
+async function onClickDelete(itemId, items, setItems) {
     try {
-        const result = await getDashboard(id);
-
-        //console.log("reloadDashboardAdd insert");
-        const newItems = Array.from(items);
-        newItems.push(result);
-        setItems(newItems);
-    }
-    catch (err) {
-        console.warn("reloadDashboardAdd", err);
-    }
-}
-
-async function onClickDelete(items, setItems) {
-    try {
-        var nextIndex = 0;
-        for (var i = 0; i < items.length; i++) {
-            if (items[i].id > nextIndex) {
-                nextIndex = items[i].id;
-            }
-        }
-        const result = await deleteDashboard(`${nextIndex}`, nextIndex);
+        const result = await deleteDashboard(itemId);
         //console.log("onClickDelete", result);
         if (!result) {
             loadDashboards(setItems);
@@ -157,26 +147,6 @@ const reorder = (list, startIndex, endIndex) => {
   return result;
 };
 
-const grid = 8;
-
-const getItemStyle = (isDragging, draggableStyle) => ({
-  // some basic styles to make the items look a bit nicer
-  userSelect: "none",
-  padding: grid * 2,
-  margin: `0 0 ${grid}px 0`,
-
-  // change background colour if dragging
-  background: isDragging ? "lightgreen" : "grey",
-
-  // styles we need to apply on draggables
-  ...draggableStyle
-});
-
-const getListStyle = isDraggingOver => ({
-  background: isDraggingOver ? "lightblue" : "lightgrey",
-  padding: grid,
-  width: 250
-});
 
 const onDragEnd = (result, inItems, setItems) => {
     // dropped outside the list
@@ -241,52 +211,63 @@ function Dashboards() {
             Drag and drop components to create custom dashboards.
             </p>
 
+            {/* TODO populate programmatically */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pb-10">
-                <button onClick={(result) => onClickAdd(items, setItems)} aria-label="Add dashboard"
+                <button onClick={(result) => onClickAddWaterUse(items, setItems)} aria-label="Add dashboard"
                         className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
-                <FiFilePlus /> Add dashboard
+                <FiPlus /> Add water use
                 </button>
-                <button onClick={(result) => onClickDelete(items, setItems)} aria-label="Remove dashboard"
+                <button onClick={(result) => onClickAddHouseholdWaterConsumption(items, setItems)} aria-label="Add dashboard"
                         className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
-                <FiFileMinus /> Remove dashboard
+                <FiPlus /> Add water consumption
+                </button>
+                <button onClick={(result) => onClickAddHouseholdWasteUse(items, setItems)} aria-label="Add dashboard"
+                        className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-yellow-700 to-red-800 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors shadow-lg shadow-black-500/25">
+                <FiPlus /> Add waste use
                 </button>
             </div>
 
+            {/* Dashboard */}
+            <DragDropContext onDragEnd={(result) => onDragEnd(result, items, setItems)}>
+                <Droppable droppableId="droppable" direction="vertical">
+                {(provided, snapshot) => (
+                    <div
+                    {...provided.droppableProps}
+                    ref={provided.innerRef}
+                    className={`${snapshot.isDraggingOver && 'bg-blue-200'} bg-gray-200 px-8 py-8 rounded-xl w-full`}>
+                    {items.map((item, index) => (
+                        <Draggable key={item.id} draggableId={`${item.id}`} index={index}>
+                        {(provided, snapshot) => (
+                            <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            {...provided.dragHandleProps}
 
-            <div className="grid grid-cols-2 gap-6">
-                {/* Dashboard */}
-                <DragDropContext onDragEnd={(result) => onDragEnd(result, items, setItems)}>
-                    <Droppable droppableId="droppable">
-                    {(provided, snapshot) => (
-                        <div
-                        {...provided.droppableProps}
-                        ref={provided.innerRef}
-                        style={getListStyle(snapshot.isDraggingOver)}
-                        >
-                        {items.map((item, index) => (
-                            <Draggable key={item.id} draggableId={item.id} index={index}>
-                            {(provided, snapshot) => (
-                                <div
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                {...provided.dragHandleProps}
-                                style={getItemStyle(
-                                    snapshot.isDragging,
-                                    provided.draggableProps.style
-                                )}
-                                >
-                                {item.title}
-                                <img src={item.img} alt={item.title} className="w-full h-auto rounded-lg mb-4" />
-                                </div>
-                            )}
-                            </Draggable>
-                        ))}
-                        {provided.placeholder}
-                        </div>
-                    )}
-                    </Droppable>
-                </DragDropContext>
-            </div>
+                           className={`px-16 py-16 max-w-2xs rounded-xl ${snapshot.isDragging && 'bg-green-200'} bg-gray-500`}
+
+                            // Merge inline styles to preserve library functionality
+                            style={{
+                            margin: "0 0 8px 8px",
+                            ...provided.draggableProps.style,
+                            // Optional: Override specific Tailwind conflicts if needed
+                            // transform: provided.draggableProps.style?.transform, 
+                            }}
+                            >
+                            <button onClick={(result) => onClickDelete(item.id, items, setItems)} aria-label="Remove dashboard"
+                                className="w-full sm:w-auto px-4 py-4 rounded-xl font-semibold text-lg hover:opacity-50 transition-colors">
+                                <FiX />
+                            </button>
+                            {item.title}
+                            <img src="/favicon.svg" alt={item.title} className="w-full h-auto rounded-lg mb-4" />
+                            </div>
+                        )}
+                        </Draggable>
+                    ))}
+                    {provided.placeholder}
+                    </div>
+                )}
+                </Droppable>
+            </DragDropContext>
         </div>
       </section>
     </div>
