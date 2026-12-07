@@ -91,15 +91,15 @@ async function loadDashboards(setItems) {
 
 // TODO look up chart list programmatically
 async function onClickAddWaterUse(items, setItems) {
-    onClickAdd("NEW water use", "water-use", "horizontal", items, setItems);
+    onClickAdd("Water use", "water-use", "horizontal", items, setItems);
 }
 
 async function onClickAddHouseholdWaterConsumption(items, setItems) {
-    onClickAdd("NEW water consumption", "household-water-consumption", "horizontal", items, setItems);
+    onClickAdd("Water consumption", "household-water-consumption", "horizontal", items, setItems);
 }
 
 async function onClickAddHouseholdWasteUse(items, setItems) {
-    onClickAdd("NEW waste use", "waste-use", "vertical", items, setItems);
+    onClickAdd("Waste use", "waste-use", "vertical", items, setItems);
 }
 
 async function onClickAdd(name, chartId, chartDimension, items, setItems) {
