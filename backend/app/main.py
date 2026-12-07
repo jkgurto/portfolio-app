@@ -41,6 +41,7 @@ class DashboardItem(BaseModel):
     chart_id: str
     dimension: str
 
+DASHBOARD_LIMIT = 10
 _dashboards: dict[int, dict] = {} # id -> {id, title, chart_id}
 _dashboards[0] = {"id": 0, "title": f"Water Use", "chart_id": "water-use", "dimension" : "horizontal"}
 _dashboards[1] = {"id": 1, "title": f"Household Water Consumption", "chart_id": "household-water-consumption", "dimension" : "horizontal"}
@@ -76,6 +77,9 @@ def create_dashboard(dashboard_id: int, item: DashboardItem):
 
     if _dashboards.get(dashboard_id):
         raise HTTPException(status_code=400, detail=f"Dashboard '{dashboard_id}' already exists")
+
+    if len(_dashboards) > DASHBOARD_LIMIT:
+        raise HTTPException(status_code=400, detail=f"Cannot create more than {DASHBOARD_LIMIT} dashboards")
     
     _dashboards[dashboard_id] = {"id": dashboard_id, "title": item.title, "chart_id": item.chart_id, "dimension": item.dimension}
 
